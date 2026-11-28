@@ -255,8 +255,9 @@ BEGIN {
  for (spritesheet_run_index = 1; spritesheet_run_index <= spritesheet_run_total; spritesheet_run_index++) {
   spritesheet_run_char = "7"
   if (spritesheet_run_index % 2 == 1) {spritesheet_run_char = "0"}
-  spritesheet_run_output = sprintf("%" spritesheet_run[spritesheet_run_index] "s", "")
-  gsub(/ /, spritesheet_run_char, spritesheet_run_output)
+  spritesheet_run_output = spritesheet_run_char
+  while (length(spritesheet_run_output) < spritesheet_run[spritesheet_run_index]) {spritesheet_run_output = spritesheet_run_output spritesheet_run_output}
+  spritesheet_run_output = substr(spritesheet_run_output, 1, spritesheet_run[spritesheet_run_index])
   spritesheet_pixels = spritesheet_pixels spritesheet_run_output
  }
  spritesheet = ""
