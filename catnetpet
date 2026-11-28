@@ -126,6 +126,8 @@ SPRITESHEET
 
 trap 'printf "\033[?25h"' INT TERM EXIT
 
+exec 3</dev/input/mice
+
 awk -v spritesheet="$spritesheet" -f "$(command -v cattty)" -f /dev/stdin <<'PET_RULES'
 
 function dashboard_section_local_column_size(base, width, count, total,   locked, fixed_width, open_count, target_width, changed, i, remaining_width) {
@@ -301,9 +303,11 @@ BEGIN {
  portwarp_update_rate = 5
  portwarp_countdown = 0
 
- # capslock
- capslock_scan = "printf '%s ' /sys/class/leds/*capslock*/brightness"
- capslock_previous = 0
+ # press
+ press_query = "dd bs=1 count=1 iflag=nonblock <&3 2>/dev/null | od -An -tu1"
+ press_byte_index = 0
+ press_state = 0
+ press_state_previous = 0
 
  # pet
  sprite_scale = 1
@@ -544,16 +548,15 @@ BEGIN {
   sub(/\n$/, "", ssh_ip_list)
   dashboard_section_add("SSH", ssh_ip_list, "left")
 
-  # capslock
-  close(capslock_scan)
-  if ((capslock_scan | getline capslock_paths) > 0) {capslock_path_count = split(capslock_paths, capslock_path, " ")}
-
-  capslock_state = 0
-  for (capslock_index = 1; capslock_index <= capslock_path_count; capslock_index++) {
-   if ((getline capslock_value < capslock_path[capslock_index]) > 0) {close(capslock_path[capslock_index])}
-   if (capslock_value == 1) {capslock_state = 1; break}
+  # press
+  close(press_query)
+  if ((press_query | getline press_value) > 0) {
+   if (press_byte_index == 0) {
+    if (int(press_value / 8) % 2 == 1 && int(press_value / 64) % 2 == 0 && int(press_value / 128) % 2 == 0) {press_state = press_value % 2}
+   }
+   press_byte_index = (press_byte_index + 1) % 3
   }
-  dashboard_section_add("CAPSLOCK", "state|" capslock_state, "left|right")
+  dashboard_section_add("POINTER", "press|" press_state, "left|right")
 
   # layout
   dashboard_height = 0
@@ -595,13 +598,13 @@ BEGIN {
   source_y = int(frame_index / spritesheet_column_count) * sprite_size
 
   # cycler
-  if (capslock_previous == 1 && capslock_state == 0) {
+  if (press_state_previous == 1 && press_state == 0) {
    state_cycle_index = (state_cycle_index % state_cycle_count) + 1
    state_name = state_cycle[state_cycle_index]
    state_tick = 0
    state_blink_timer = 0
   }
-  capslock_previous = capslock_state
+  press_state_previous = press_state
 
   cattty_color(palette_main)
   cattty_blit(source_x, source_y, sprite_size, sprite_size, sprite_column, sprite_row, sprite_width, sprite_height, 0)
@@ -611,8 +614,6 @@ BEGIN {
   for (section_index = 1; section_index <= section_count; section_index++) {
    dashboard_section_draw(section_index)
   }
-
-
 
   # flip
   cattty_flip()
