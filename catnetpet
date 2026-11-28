@@ -2,567 +2,627 @@
 # CATNETPET
 # by CatMeowByte
 
-# Configuration
-# ========
-
-# Show network info
-SHOW_NETINFO=1
-
-# Show icon pixel
-DEBUG_ICON_PIXEL=0
-
-# Show cycle all icon
-DEBUG_ICON_TEST=0
-
-# Icon character width
-ICON_WIDTH=2
-
-# Character representing "off" pixels in icon definition
-ICON_OFF="-"
-
-# Draw icon here
-# ICON_OFF character means off, any other character means on
-ICON_NORMAL=$(cat << ========
---------------------
---------------------
---------------------
---------------------
---------------------
------##------##-----
------##------##-----
------##------##-----
---------------------
---------------------
---------------------
---------------------
----#------------#---
----##############---
----##############---
---------------------
---------------------
---------------------
---------------------
---------------------
-========
+spritesheet=$(cat << 'SPRITESHEET'
+5135 6 22 6 100 2 18 2 98 10 18 10 96 6 14 6 96 10 18 10 94 8 14
+8 92 14 14 14 90 11 12 11 90 14 14 14 88 13 12 13 36 2 14 2 33
+16 12 16 85 15 12 15 32 5 12 5 31 16 12 16 85 15 12 15 32 5 12 5
+31 16 12 16 84 16 12 16 29 6 14 6 29 16 12 16 21 14 14 14 21 16
+12 16 27 8 14 8 27 16 12 16 20 16 12 16 20 16 12 16 25 8 18 8 25
+16 12 16 20 16 12 16 20 16 12 16 21 12 18 12 22 14 14 14 22 14
+14 14 22 14 14 14 21 11 22 11 21 14 14 14 86 14 14 14 21 9 26 9
+23 10 18 10 90 10 18 10 24 6 30 6 24 10 18 10 90 10 18 10 92 6
+22 6 94 6 22 6 1640 14 50 14 50 4 60 4 59 16 48 16 48 7 57 7 57
+16 48 16 48 11 53 11 54 14 50 14 50 12 52 12 182 12 52 12 182 11
+53 11 185 7 57 7 187 4 60 4 8872 6 54 2 10 2 14 2 10 2 152 10 51
+5 6 5 12 5 6 5 151 10 51 5 6 5 12 5 6 5 149 14 50 6 2 6 14 6 2 6
+18 18 10 18 86 14 16 2 32 14 14 14 17 20 8 20 84 16 13 6 32 10
+18 10 19 20 8 20 84 16 13 8 30 10 18 10 19 19 9 19 85 16 12 11
+29 8 20 8 20 13 15 13 24 18 10 18 21 16 12 15 25 8 20 8 20 12 16
+12 24 20 8 20 20 15 13 16 23 10 18 10 19 12 16 12 24 20 8 20 20
+13 15 16 23 10 18 10 20 10 18 10 26 18 10 18 22 10 18 14 22 14
+14 14 18 10 18 10 94 6 22 14 22 6 2 6 14 6 2 6 20 6 22 6 98 2 26
+10 23 5 6 5 12 5 6 5 19 6 22 6 126 10 23 5 6 5 12 5 6 5 21 2 26
+2 130 6 26 2 10 2 14 2 10 2 1080 2 62 2 40 6 142 5 59 5 37 10
+124 21 43 21 37 14 6 2 50 6 55 22 42 22 36 17 2 5 47 10 53 22 42
+22 36 5 2 17 47 10 54 21 43 21 37 2 6 14 47 12 69 5 59 5 49 10
+47 5 2 5 71 2 62 2 52 6 50 2 6 2 8874 6 22 6 30 6 22 6 156 10 18
+10 26 10 18 10 28 6 22 6 30 6 22 6 28 10 18 10 26 10 18 10 26 10
+18 10 26 10 18 10 24 14 14 14 22 14 14 14 24 10 18 10 26 10 18
+10 24 6 2 6 14 6 2 6 22 6 2 6 14 6 2 6 22 14 14 14 22 14 14 14
+21 5 6 5 12 5 6 5 20 5 6 5 12 5 6 5 21 6 2 6 14 6 2 6 22 6 2 6
+14 6 2 6 21 5 6 5 12 5 6 5 20 5 6 5 12 5 6 5 20 5 6 5 12 5 6 5
+20 5 6 5 12 5 6 5 20 4 8 4 12 4 8 4 20 4 8 4 12 4 8 4 20 5 6 5
+12 5 6 5 20 5 6 5 12 5 6 5 20 4 8 4 12 4 8 4 20 4 8 4 12 4 8 4
+20 4 8 4 12 4 8 4 20 4 8 4 12 4 8 4 20 4 8 4 12 4 8 4 20 4 8 4
+12 4 8 4 20 4 8 4 12 4 8 4 20 4 8 4 12 4 8 4 20 4 8 4 12 4 8 4
+20 4 8 4 12 4 8 4 20 4 8 4 12 4 8 4 20 4 8 4 12 4 8 4 21 2 10 2
+14 2 10 2 22 2 10 2 14 2 10 2 21 4 8 4 12 4 8 4 20 4 8 4 12 4 8
+4 149 2 10 2 14 2 10 2 22 2 10 2 14 2 10 2 1764 14 50 14 177 16
+48 16 113 14 49 16 48 16 49 14 49 16 48 16 48 16 48 16 48 16 48
+16 48 16 48 16 49 14 49 16 48 16 49 14 50 14 49 16 48 16 49 14
+52 10 52 14 50 14 52 10 54 10 52 14 50 14 52 10 56 6 56 10 54 10
+56 6 120 10 54 10 184 6 58 6 8818 2 18 2 170 2 18 2 40 6 14 6
+166 6 14 6 36 8 14 8 38 2 18 2 42 2 18 2 38 8 14 8 32 11 12 11
+34 6 14 6 38 6 14 6 34 11 12 11 28 13 12 13 30 8 14 8 34 8 14 8
+30 13 12 13 24 15 12 15 26 11 12 11 30 11 12 11 26 15 12 15 22
+15 12 15 24 13 12 13 26 13 12 13 24 15 12 15 21 16 12 16 21 15
+12 15 22 15 12 15 21 16 12 16 20 16 12 16 21 15 12 15 22 15 12
+15 21 16 12 16 20 16 12 16 20 16 12 16 20 16 12 16 20 16 12 16
+20 16 12 16 20 16 12 16 20 16 12 16 20 16 12 16 21 14 14 14 21
+16 12 16 20 16 12 16 21 14 14 14 22 14 14 14 21 16 12 16 20 16
+12 16 21 14 14 14 24 10 18 10 24 14 14 14 22 14 14 14 24 10 18
+10 26 10 18 10 24 14 14 14 22 14 14 14 24 10 18 10 28 6 22 7 27
+10 18 10 26 10 18 10 28 6 22 7 59 5 27 10 18 10 26 10 18 10 58 5
+60 4 29 6 22 7 29 6 22 7 60 4 60 4 59 5 59 5 60 4 60 4 60 4 60 4
+60 4 60 4 60 4 60 4 60 4 61 2 62 2 61 4 60 4 43 6 139 4 43 6 11
+4 41 10 138 2 42 10 10 2 42 10 56 6 58 6 56 10 52 14 52 10 54 10
+52 14 50 6 2 6 52 10 54 10 52 6 2 6 49 5 6 5 49 14 50 14 49 5 6
+5 48 5 6 5 49 6 2 6 50 6 2 6 49 5 6 5 49 2 10 2 49 5 6 5 48 5 6
+5 49 2 10 2 113 5 6 5 48 5 6 5 177 2 10 2 50 2 10 2 8420 2 38 2
+22 2 38 2 149 5 34 5 20 5 34 5 21 2 38 2 22 2 38 2 21 7 30 7 20
+7 30 7 20 5 34 5 20 5 34 5 20 9 26 9 20 9 26 9 20 7 30 7 20 7 30
+7 20 11 22 11 20 11 22 11 20 9 26 9 20 9 26 9 20 13 18 13 20 13
+18 13 20 11 22 11 20 11 22 11 20 15 14 15 20 15 14 15 20 13 18
+13 20 13 18 13 20 16 12 16 20 16 12 16 20 15 14 15 20 15 14 15
+20 16 12 16 20 16 12 16 20 16 12 16 20 16 12 16 21 14 14 14 22
+14 14 14 21 16 12 16 20 16 12 16 21 14 14 14 22 14 14 14 22 14
+14 14 22 14 14 14 24 10 18 10 26 10 18 10 24 14 14 14 22 14 14
+14 24 10 18 10 26 10 18 10 26 10 18 10 26 10 18 10 28 6 22 6 30
+6 22 6 28 10 18 10 26 10 18 10 156 6 22 6 30 6 22 6 750 2 62 2
+62 2 124 6 58 6 58 6 60 2 60 6 58 6 58 6 58 6 56 10 54 10 54 10
+56 6 56 10 54 10 54 10 54 10 53 12 52 12 52 12 53 10 53 12 52 12
+52 12 52 12 52 12 52 12 53 10 53 12 52 12 52 12 117 10 53 12 52
+12 180 12 52 12 181 10 54 10 9330 2 14 2 174 2 14 2 44 5 12 5
+170 5 12 5 42 5 12 5 44 2 14 2 46 2 14 2 44 5 12 5 40 6 14 6 40
+5 12 5 42 5 12 5 40 6 14 6 36 8 14 8 38 5 12 5 42 5 12 5 38 8 14
+8 32 8 18 8 34 6 14 6 38 6 14 6 34 8 18 8 26 12 18 12 28 8 14 8
+34 8 14 8 28 12 18 12 21 11 22 11 25 8 18 8 30 8 18 8 25 11 22
+11 20 9 26 9 21 12 18 12 22 12 18 12 21 9 26 9 21 6 30 6 21 11
+22 11 20 11 22 11 21 6 30 6 85 9 26 9 20 9 26 9 149 6 30 6 22 6
+30 6 1124 14 178 14 48 18 174 18 44 22 46 14 50 14 46 22 40 26
+42 18 46 18 42 26 38 26 40 22 42 22 40 26 37 28 37 26 38 26 37
+28 36 28 37 26 38 26 37 28 37 26 37 28 36 28 37 26 38 8 10 8 37
+28 36 28 37 8 10 8 40 4 14 5 39 26 38 26 40 4 14 5 59 5 39 8 10
+8 38 8 10 8 58 5 60 4 41 4 14 5 41 4 14 5 60 4 60 4 59 5 59 5 60
+4 60 4 60 4 60 4 60 4 60 4 60 4 60 4 60 4 61 2 62 2 61 4 60 4
+188 4 60 4 189 2 62 2 4687 2 62 2 190 2 62 2 186 2 2 2 58 2 2 2
+62 2 62 2 58 2 2 2 58 2 2 2 62 2 62 2 58 6 58 6 58 2 2 2 58 2 2
+2 59 4 60 4 59 2 2 2 58 2 2 2 186 6 58 6 187 4 60 4 26 2 18 2
+170 2 18 2 40 6 14 6 166 6 14 6 38 6 14 6 40 2 18 2 42 2 18 2 40
+6 14 6 36 9 12 9 36 6 14 6 38 6 14 6 36 9 12 9 32 11 12 11 34 6
+14 6 38 6 14 6 34 11 12 11 28 13 12 13 30 9 12 9 34 9 12 9 30 13
+12 13 24 15 12 15 26 11 12 11 30 11 12 11 26 15 12 15 21 16 12
+16 23 13 12 13 26 13 12 13 23 16 12 16 20 16 12 16 21 15 12 15
+22 15 12 15 21 16 12 16 20 16 12 16 20 16 12 16 20 16 12 16 20
+16 12 16 20 16 12 16 20 16 12 16 20 16 12 16 20 16 12 16 21 14
+14 14 21 16 12 16 20 16 12 16 21 14 14 14 22 14 14 14 21 16 12
+16 20 16 12 16 21 14 14 14 24 10 18 10 24 14 14 14 22 14 14 14
+24 10 18 10 26 10 18 10 24 14 14 14 22 14 14 14 24 10 18 10 28 6
+22 6 28 10 18 10 26 10 18 10 28 6 22 6 92 10 18 10 26 10 18 10
+156 6 22 6 30 6 22 6 1132 6 186 6 56 10 182 10 44 4 6 10 6 4 46
+6 58 6 46 4 6 10 6 4 32 8 2 14 2 8 42 10 54 10 42 8 2 14 2 8 28
+18 2 18 30 4 6 10 6 4 34 4 6 10 6 4 30 18 2 18 25 17 6 17 27 8 2
+14 2 8 30 8 2 14 2 8 27 17 6 17 24 5 2 10 6 10 2 5 25 18 2 18 26
+18 2 18 25 5 2 10 6 10 2 5 25 2 6 6 10 6 6 2 25 17 6 17 24 17 6
+17 25 2 6 6 10 6 6 2 89 5 2 10 6 10 2 5 24 5 2 10 6 10 2 5 153 2
+6 6 10 6 6 2 26 2 6 6 10 6 6 2 8408 4 34 4 24 4 34 4 147 7 30 7
+22 7 30 7 19 4 34 4 24 4 34 4 19 9 26 9 22 9 26 9 18 7 30 7 22 7
+30 7 19 10 22 10 24 10 22 10 19 9 26 9 22 9 26 9 21 10 18 10 28
+10 18 10 22 10 22 10 24 10 22 10 24 10 14 10 32 10 14 10 26 10
+18 10 28 10 18 10 27 11 10 11 34 11 10 11 29 10 14 10 32 10 14
+10 29 12 8 12 34 12 8 12 30 11 10 11 34 11 10 11 27 15 8 15 28
+15 8 15 27 12 8 12 34 12 8 12 25 16 10 16 24 16 10 16 22 15 8 15
+28 15 8 15 22 10 22 10 24 10 22 10 20 16 10 16 24 16 10 16 19 9
+26 9 22 9 26 9 19 10 22 10 24 10 22 10 19 5 34 5 22 5 34 5 18 9
+26 9 22 9 26 9 19 2 38 2 24 2 38 2 19 5 34 5 22 5 34 5 147 2 38
+2 24 2 38 2 676 14 114 14 48 14 50 18 110 18 44 18 46 22 44 14
+48 22 40 22 42 26 40 18 44 26 36 26 40 26 38 22 42 26 36 26 39
+28 35 26 39 28 34 28 38 28 35 26 39 28 34 28 38 28 34 28 38 28
+34 28 38 28 34 28 38 28 34 28 39 26 35 28 38 28 34 28 39 8 10 8
+35 28 38 28 34 28 41 4 14 4 38 26 40 26 36 26 102 8 10 8 40 8 10
+8 36 8 10 8 104 4 14 4 44 4 14 4 40 4 14 4 3605
+SPRITESHEET
 )
 
-ICON_NORMAL_BLINK=$(cat << ========
---------------------
---------------------
---------------------
---------------------
---------------------
---------------------
---------------------
-----####----####----
---------------------
---------------------
---------------------
---------------------
----#------------#---
----##############---
----##############---
---------------------
---------------------
---------------------
---------------------
---------------------
-========
-)
+trap 'printf "\033[?25h"' INT TERM EXIT
 
-ICON_IDLE=$(cat << ========
---------------------
---------------------
---------------------
---------------------
---------------------
---------------------
----####----####-----
----##------##-------
---------------------
---------------------
---------------------
---------------------
----------------#----
------###########----
-----############----
----------------#----
---------------------
---------------------
---------------------
---------------------
-========
-)
+awk -v spritesheet="$spritesheet" -f "$(command -v cattty)" -f /dev/stdin <<'PET_RULES'
 
-ICON_IDLE_BLINK=$(cat << ========
---------------------
---------------------
---------------------
---------------------
---------------------
---------------------
---------------------
----####----####-----
---------------------
---------------------
---------------------
---------------------
----------------#----
------###########----
-----############----
----------------#----
---------------------
---------------------
---------------------
---------------------
-========
-)
-
-ICON_ANGRY_0=$(cat << ========
---------------------
---------------------
---------------------
---------------------
---------------------
------#--------#-----
------##------##-----
------###----###-----
---------------------
---------------------
---------####--------
--------######-------
-------########------
-------########------
-------########------
-------########------
---------------------
---------------------
---------------------
---------------------
-========
-)
-
-ICON_ANGRY_1=$(cat << ========
---------------------
---------------------
---------------------
---------------------
---------------------
---------------------
------#--------#-----
------##------##-----
------###----###-----
---------------------
---------------------
---------####--------
--------######-------
-------########------
-------########------
---------------------
---------------------
---------------------
---------------------
---------------------
-========
-)
-
-ICON_SAD_0=$(cat << ========
---------------------
---------------------
---------------------
---------------------
---------------------
--------#----#-------
-------##----##------
------###----###-----
-------#------#------
---------------------
---------------------
--------######-------
-------########------
-------#------#------
---------------------
---------------------
---------------------
---------------------
---------------------
---------------------
-========
-)
-
-ICON_SAD_1=$(cat << ========
---------------------
---------------------
---------------------
---------------------
---------------------
---------------------
--------#----#-------
-------##----##------
------###----###-----
-------#------#------
-------#------#------
---------------------
--------######-------
-------########------
-------#------#------
---------------------
---------------------
---------------------
---------------------
---------------------
-========
-)
-
-ICON_INACTIVE=$(cat << ========
---------------------
---------------------
---------------------
---------------------
----#---#----#---#---
-----#-#------#-#----
------#--------#-----
-----#-#------#-#----
----#---#----#---#---
---------------------
---------------------
---------------------
----##############---
----##############---
----#------------#---
---------------------
---------------------
---------------------
---------------------
---------------------
-========
-)
-
-# Color
-# ========
-BLACK="\033[30m"
-RED="\033[31m"
-GREEN="\033[32m"
-YELLOW="\033[33m"
-BLUE="\033[34m"
-MAGENTA="\033[35m"
-CYAN="\033[36m"
-WHITE="\033[37m"
-
-LIGHT_BLACK="\033[90m"
-LIGHT_RED="\033[91m"
-LIGHT_GREEN="\033[92m"
-LIGHT_YELLOW="\033[93m"
-LIGHT_BLUE="\033[94m"
-LIGHT_MAGENTA="\033[95m"
-LIGHT_CYAN="\033[96m"
-LIGHT_WHITE="\033[97m"
-
-RESET="\033[0m"
-
-# Convert foreground color code to background
-# Maps ANSI 30-37 to 40-47 and 90-97 to 100-107
-color_to_bg() {
- echo "$1" | sed 's/\[3/\[4/' | sed 's/\[9/\[10/'
-}
-
-# Get terminal dimensions from stty
-# Needed for scaling icons and positioning overlays to screen size
-stty_output=$(stty size)
-term_height=${stty_output%% *}
-term_width=${stty_output##* }
-
-# Check connectivity status via gstatic ping endpoint
-# Determine if device has internet access
-refresh_online_status() {
- if curl -s --connect-timeout 2 --max-time 5 -w "%{http_code}" -o /dev/null https://gstatic.com/generate_204 | grep -q "204"; then
-  online_status="ONLINE"
- else
-  online_status="OFFLINE"
- fi
-}
-
-# Parse who output for SSH session origins
-# Show active remote connections to device
-refresh_ssh_ips() {
- ssh_ips=$(who | grep sshd | sed 's/.*(\([^)]*\)).*/\1/' | paste -sd '|' - | sed 's/|/ | /g')
-}
-
-# Extract local IPv4 addresses from network interfaces
-# Display internal network connectivity of device
-refresh_local_ips() {
- local_ips=$(ip -4 addr show | sed -n 's/.*inet \([^ /]*\).*/\1/p' | grep -v 127.0.0.1 | paste -sd '|' - | sed 's/|/ | /g')
-}
-
-# Get system hostname
-# Display device identifier
-refresh_hostname() {
- hostname_str=$(hostname)
-}
-
-# Fetch public IP address with connection and time limits
-# Show external network identity accessible remotely
-refresh_public_ip() {
- public_ip=$(curl -s --connect-timeout 5 --max-time 15 ifconfig.me 2>/dev/null || echo "")
-}
-
-# Build online status display string
-# Format status and IP for top-right overlay
-build_online_display() {
- if [ "$online_status" = "ONLINE" ] && [ -n "$public_ip" ]; then
-  online_display="${online_status} | ${public_ip}"
- else
-  online_display="${online_status} | XXX.XXX.XXX.XXX"
- fi
-}
-
-# Build framebuffer from icon data with colors
-# ========
-# Accept icon bitmap, foreground color, background color and return colored framebuffer
-build_framebuffer() {
- local icon_data=$1
- local fg_color=$2
- local bg_color=$3
-
- # Extract first line width from icon
- # Determine base horizontal dimension
- local icon_base_width=$(expr $(printf '%s' "$icon_data" | head -n 1 | wc -c) - 1)
-
- # Count total lines in icon
- # Determine base vertical dimension
- local icon_base_height=$(printf '%s\n' "$icon_data" | wc -l)
-
- # Calculate maximum horizontal scale without overflow
- # Prevent icon width exceeding terminal width
- local max_h=$(expr $term_width / $(expr $icon_base_width \* $ICON_WIDTH))
-
- # Calculate maximum vertical scale without overflow
- # Prevent icon height exceeding terminal height
- local max_v=$(expr $term_height / $icon_base_height)
-
- # Select smaller of two scales
- # Ensure icon fits within terminal bounds
- local icon_scale
- if [ $max_h -lt $max_v ]; then
-  icon_scale=$max_h
- else
-  icon_scale=$max_v
- fi
-
- # Calculate horizontal repeat factor
- # Determines pixel width after scaling
- local h_repeat=$(expr $ICON_WIDTH \* $icon_scale)
- local scaled_width=$(expr $icon_base_width \* $h_repeat)
-
- # Calculate left padding
- # Center icon horizontally
- local h_pad=$(expr $term_width - $scaled_width)
- local left_pad=$(expr $h_pad / 2)
- local right_pad=$(expr $h_pad - $left_pad)
-
- # Calculate vertical lines for scaled icon
- # Determine icon height after vertical scaling
- local icon_lines=$(expr $icon_base_height \* $icon_scale)
-
- # Calculate top padding
- # Center icon vertically
- local top_pad=$(expr $(expr $term_height - $icon_lines) / 2)
- local bottom_pad=$(expr $term_height - $top_pad - $icon_lines)
-
- # Render icon with scaling, padding, and colors via awk
- # Generate complete colored framebuffer ready for output
- printf '%s\n' "$icon_data" | awk -v w=$h_repeat -v off="$ICON_OFF" -v scale=$icon_scale -v left=$left_pad -v right=$right_pad -v top=$top_pad -v bottom=$bottom_pad -v tw=$term_width -v fg="$fg_color" -v bg="$bg_color" -v reset="$RESET" -v debug_pixel="$DEBUG_ICON_PIXEL" '
- BEGIN {
-  for(t=1; t<=top; t++)
-   printf "%s%s%*s%s\n", fg, bg, tw, "", reset
+function dashboard_section_local_column_size(base, width, count, total,   locked, fixed_width, open_count, target_width, changed, i, remaining_width) {
+ fixed_width = 0
+ open_count = count
+ for (i = 1; i <= count; i++) {
+  locked[i] = 0
+  width[i] = 0
  }
- {
-  line = ""
-  for(i=1; i<=length($0); i++) {
-   c = substr($0, i, 1)
-   if (c == off) {
-    repl = debug_pixel ? "/" : " "
-   } else {
-    repl = "█"
-   }
-   for(j=1; j<=w; j++) line = line repl
+ while (open_count > 0) {
+  target_width = int((total - fixed_width) / open_count)
+  changed = 0
+  for (i = 1; i <= count; i++) {
+   if (locked[i] == 1) {continue}
+   if (base[i] <= target_width) {continue}
+   locked[i] = 1
+   width[i] = base[i]
+   fixed_width += base[i]
+   open_count--
+   changed = 1
   }
-  for(s=1; s<=scale; s++)
-   printf "%s%s%*s%s%*s%s\n", fg, bg, left, "", line, right, "", reset
+  if (changed == 0) {break}
  }
- END {
-  for(b=1; b<=bottom; b++)
-   printf "%s%s%*s%s\n", fg, bg, tw, "", reset
+ for (i = 1; i <= count; i++) {
+  if (locked[i] == 1) {continue}
+  width[i] = target_width
  }
- '
+ remaining_width = total
+ for (i = 1; i <= count; i++) {
+  remaining_width -= width[i]
+ }
+ i = 1
+ while (remaining_width > 0) {
+  width[i] += 1
+  remaining_width -= 1
+  i += 1
+  if (i > count) {i = 1}
+ }
 }
 
-# Build all icon framebuffers with colors
-# ========
-# inactive: black on light white
-fb_inactive=$(build_framebuffer "$ICON_INACTIVE" "$BLACK" "$(color_to_bg "$LIGHT_WHITE")")
-
-# idle: light white on black
-fb_idle=$(build_framebuffer "$ICON_IDLE" "$LIGHT_WHITE" "$(color_to_bg "$BLACK")")
-fb_idle_blink=$(build_framebuffer "$ICON_IDLE_BLINK" "$LIGHT_WHITE" "$(color_to_bg "$BLACK")")
-
-# normal: light yellow on black
-fb_normal=$(build_framebuffer "$ICON_NORMAL" "$LIGHT_BLUE" "$(color_to_bg "$BLACK")")
-fb_normal_blink=$(build_framebuffer "$ICON_NORMAL_BLINK" "$LIGHT_BLUE" "$(color_to_bg "$BLACK")")
-
-# angry: black on red
-fb_angry_0=$(build_framebuffer "$ICON_ANGRY_0" "$BLACK" "$(color_to_bg "$RED")")
-fb_angry_1=$(build_framebuffer "$ICON_ANGRY_1" "$BLACK" "$(color_to_bg "$RED")")
-
-# sad: black on blue
-fb_sad_0=$(build_framebuffer "$ICON_SAD_0" "$BLACK" "$(color_to_bg "$BLUE")")
-fb_sad_1=$(build_framebuffer "$ICON_SAD_1" "$BLACK" "$(color_to_bg "$BLUE")")
-
-# Initialize all data on startup
-# Populate variables before first display
-refresh_local_ips
-refresh_ssh_ips
-refresh_hostname
-refresh_online_status
-refresh_public_ip
-build_online_display
-
-# Clear screen and scrollback history
-# Initialize clean display surface
-printf '\033[2J\033[H'
-
-# Hide text cursor
-# Maintain visual clarity during animation
-printf '\033[?25l'
-
-# Cleanup function restores cursor and exits
-# Ensure proper terminal state on program termination
-cleanup() {
- printf '\033[?25h'
- exit 0
+function dashboard_section_add(title, body, align_list,   lines, cells, row_count, row_index, cell_count, cell_index, column_count) {
+ section_count += 1
+ section_title[section_count] = title
+ row_count = split(body, lines, "\n")
+ section_row_count[section_count] = row_count
+ column_count = 0
+ for (row_index = 1; row_index <= row_count; row_index++) {
+  cell_count = split(lines[row_index], cells, "|")
+  section_cell_count[section_count, row_index] = cell_count
+  if (cell_count > column_count) {column_count = cell_count}
+  for (cell_index = 1; cell_index <= cell_count; cell_index++) {
+   section_cell[section_count, row_index, cell_index] = cells[cell_index]
+  }
+ }
+ section_column_count[section_count] = column_count
+ split(align_list, cells, "|")
+ for (cell_index = 1; cell_index <= column_count; cell_index++) {
+  section_align[section_count, cell_index] = cells[cell_index]
+ }
 }
 
-# Register signal handlers for interrupt and termination
-# Exit cleanly on Ctrl+C or process termination
-trap 'cleanup' INT TERM
-
-# Initialize refresh timing trackers
-# Track last update time for each data category
-last_refresh_fast=$(date +%s)
-last_refresh_slow=$(date +%s)
-
-# Initialize animation state trackers
-# ========
-# Blink timer: counts down each tick, 0 triggers blink and refills random 1-8
-animation_blink_timer=0
-
-# Flip-flop state: toggles 0/1 each tick for angry/sad animation
-animation_flip_flop=0
-
-# Determine current state based on network conditions
-# ========
-# Evaluates device status and assigns correct state
-determine_state() {
- if [ "$online_status" = "OFFLINE" ]; then
-  current_state="INACTIVE"
- elif [ -z "$ssh_ips" ]; then
-  current_state="IDLE"
- elif echo "$ssh_ips" | grep -q "|"; then
-  current_state="ANGRY"
- else
-  current_state="NORMAL"
- fi
+function dashboard_section_layout(   section_index, row_index, cell_index, base, width, top) {
+ top = dashboard_y
+ for (section_index = 1; section_index <= section_count; section_index++) {
+  for (cell_index = 1; cell_index <= section_column_count[section_index]; cell_index++) {
+   base[cell_index] = 0
+  }
+  for (row_index = 1; row_index <= section_row_count[section_index]; row_index++) {
+   if (section_cell_count[section_index, row_index] != section_column_count[section_index]) {continue}
+   for (cell_index = 1; cell_index <= section_column_count[section_index]; cell_index++) {
+    if (length(section_cell[section_index, row_index, cell_index]) > base[cell_index]) {
+     base[cell_index] = length(section_cell[section_index, row_index, cell_index])
+    }
+   }
+  }
+  dashboard_section_local_column_size(base, width, section_column_count[section_index], dashboard_width - 2 * (section_column_count[section_index] - 1))
+  for (cell_index = 1; cell_index <= section_column_count[section_index]; cell_index++) {
+   section_width[section_index, cell_index] = width[cell_index]
+  }
+  section_top[section_index] = top
+  top += section_row_count[section_index] + 2
+ }
 }
 
-# Animation loop cycles through icon states
-# ========
-# Reposition cursor and redraw framebuffer each cycle
-current_state="NORMAL"
-debug_icon_index=-1
-while true; do
- # Get current timestamp
- # Compare against refresh intervals
- current_time=$(date +%s)
+function dashboard_section_local_column_position(x, width, align, value,   slack) {
+ if (align == "right") {return x + width - length(value)}
+ if (align == "center") {
+  slack = int((width - length(value)) / 2)
+  return x + slack
+ }
+ return x
+}
 
- # Check if fast refresh interval exceeded (2 seconds)
- # Update local IPs, SSH IPs, hostname, online status
- if [ $(expr $current_time - $last_refresh_fast) -ge 2 ]; then
-  refresh_local_ips
-  refresh_ssh_ips
-  refresh_hostname
-  refresh_online_status
-  build_online_display
-  determine_state
-  last_refresh_fast=$current_time
- fi
+function dashboard_section_draw(section_index,   top, row_count, column_count, row_index, cell_count, cell_index, y, x, value, title) {
+ top = section_top[section_index]
+ row_count = section_row_count[section_index]
+ column_count = section_column_count[section_index]
+ title = section_title[section_index]
 
- # Check if slow refresh interval exceeded (300 seconds / 5 minutes)
- # Update public IP from network service
- if [ $(expr $current_time - $last_refresh_slow) -ge 300 ]; then
-  refresh_public_ip
-  build_online_display
-  last_refresh_slow=$current_time
- fi
+ cattty_text(dashboard_x, top, title, 7, 0, 0)
+ if (title == "") {cattty_line("horizontal", dashboard_x, top, dashboard_width, 7, 0)}
+ else {cattty_line("horizontal", dashboard_x + length(title) + 1, top, dashboard_width - length(title) - 1, 7, 0)}
 
- # Update animation state
- # ========
- # Blink timer countdown: decrement each tick
- if [ "$animation_blink_timer" -gt 0 ]; then
-  animation_blink_timer=$(expr $animation_blink_timer - 1)
- else
-  animation_blink_timer=$(( $(printf '%d' "$(date +%N)") % 15 + 2 ))
- fi
+ for (row_index = 1; row_index <= row_count; row_index++) {
+  y = top + row_index
+  cell_count = section_cell_count[section_index, row_index]
+  if (cell_count == column_count) {
+   x = dashboard_x
+   for (cell_index = 1; cell_index <= cell_count; cell_index++) {
+    value = section_cell[section_index, row_index, cell_index]
+    cattty_text(dashboard_section_local_column_position(x, section_width[section_index, cell_index], section_align[section_index, cell_index], value), y, value, 7, 0, 0)
+    x += section_width[section_index, cell_index] + 2
+   }
+  }
+  if (cell_count < column_count) {
+   value = section_cell[section_index, row_index, 1]
+   cattty_text(dashboard_section_local_column_position(dashboard_x, dashboard_width, "center", value), y, value, 7, 0, 0)
+  }
+ }
+}
 
- # Flip-flop toggle: alternate 0/1 each tick
- animation_flip_flop=$(expr 1 - $animation_flip_flop)
+BEGIN {
+ # decompress run-length encoding
+ spritesheet_encoded = spritesheet
+ spritesheet_row_width = 256
+ gsub(/\n/, " ", spritesheet_encoded)
+ spritesheet_run_total = split(spritesheet_encoded, spritesheet_run, " ")
+ spritesheet_pixels = ""
+ for (spritesheet_run_index = 1; spritesheet_run_index <= spritesheet_run_total; spritesheet_run_index++) {
+  spritesheet_run_char = "7"
+  if (spritesheet_run_index % 2 == 1) {spritesheet_run_char = "0"}
+  spritesheet_run_output = spritesheet_run_char
+  while (length(spritesheet_run_output) < spritesheet_run[spritesheet_run_index]) {spritesheet_run_output = spritesheet_run_output spritesheet_run_output}
+  spritesheet_run_output = substr(spritesheet_run_output, 1, spritesheet_run[spritesheet_run_index])
+  spritesheet_pixels = spritesheet_pixels spritesheet_run_output
+ }
+ spritesheet = ""
+ spritesheet_row_count = int(length(spritesheet_pixels) / spritesheet_row_width)
+ for (spritesheet_row_index = 1; spritesheet_row_index <= spritesheet_row_count; spritesheet_row_index++) {
+  spritesheet = spritesheet substr(spritesheet_pixels, (spritesheet_row_index - 1) * spritesheet_row_width + 1, spritesheet_row_width) "\n"
+ }
+ sub(/\n$/, "", spritesheet)
 
- # Move cursor to top-left without clearing
- printf '\033[H'
+ cattty_init(spritesheet)
+ srand()
 
- # Output framebuffer based on state and animation
- # Display scaled and centered icon with animation variant
- if [ "$DEBUG_ICON_TEST" -eq 1 ]; then
-  debug_icon_index=$(expr $(expr $debug_icon_index + 1) % 9)
-  case $debug_icon_index in
-   0) printf '%s' "$fb_inactive" ;;
-   1) printf '%s' "$fb_idle" ;;
-   2) printf '%s' "$fb_idle_blink" ;;
-   3) printf '%s' "$fb_normal" ;;
-   4) printf '%s' "$fb_normal_blink" ;;
-   5) printf '%s' "$fb_angry_0" ;;
-   6) printf '%s' "$fb_angry_1" ;;
-   7) printf '%s' "$fb_sad_0" ;;
-   8) printf '%s' "$fb_sad_1" ;;
-  esac
- else
-  case $current_state in
-   INACTIVE) printf '%s' "$fb_inactive" ;;
-   IDLE) [ $animation_blink_timer -eq 0 ] && printf '%s' "$fb_idle_blink" || printf '%s' "$fb_idle" ;;
-   NORMAL) [ $animation_blink_timer -eq 0 ] && printf '%s' "$fb_normal_blink" || printf '%s' "$fb_normal" ;;
-   ANGRY) [ $animation_flip_flop -eq 0 ] && printf '%s' "$fb_angry_0" || printf '%s' "$fb_angry_1" ;;
-   SAD) [ $animation_flip_flop -eq 0 ] && printf '%s' "$fb_sad_0" || printf '%s' "$fb_sad_1" ;;
-  esac
- fi
+ sprite_size = 64
+ spritesheet_column_count = int(spritesheet_width / sprite_size)
 
- if [ "$SHOW_NETINFO" -eq 1 ]; then
-  # Overlay local IPs at top-left
-  # Show device network interfaces
-  [ -n "$local_ips" ] && printf '\033[1;1H%s' "$local_ips"
+ # rate
+ rate_refresh = 1 / 8 # of a second
 
-  # Overlay online status and public IP at top-right
-  # Show connectivity and external address
-  [ -n "$online_display" ] && printf '\033[1;%dH%s' "$(expr $term_width - ${#online_display} + 1)" "$online_display"
 
-  # Overlay hostname at bottom-left
-  # Display device identifier
-  [ -n "$hostname_str" ] && printf '\033[%d;1H%s' "$term_height" "$hostname_str"
+ # data
+ # hostname
+ host_username = ENVIRON["LOGNAME"]
+ if (host_username == "") {host_username = ENVIRON["USER"]}
 
-  # Overlay SSH IPs at bottom-right
-  # Show active remote sessions
-  [ -n "$ssh_ips" ] && printf '\033[%d;%dH%s' "$term_height" "$(expr $term_width - ${#ssh_ips} + 1)" "$ssh_ips"
- fi
+ host_hostname = ENVIRON["HOSTNAME"]
+ if (host_hostname == "") {getline host_hostname < "/proc/sys/kernel/hostname"; close("/proc/sys/kernel/hostname")}
 
- # Wait one second before next cycle
- # Control animation speed
- sleep 0.5
-done
+ # machine
+ machine_update_rate = 1
+ machine_countdown = 0
+ machine_cpu_idle_previous = 0
+ machine_cpu_total_previous = 0
+
+ # public ip
+ public_ip_update_rate = 60
+ public_ip_countdown = 0
+
+ # portwarp
+ portwarp_update_rate = 5
+ portwarp_countdown = 0
+
+ # capslock
+ capslock_scan = "printf '%s ' /sys/class/leds/*capslock*/brightness"
+ capslock_previous = 0
+
+ # pet
+ sprite_scale = 1
+ sprite_width = sprite_size * sprite_scale
+ sprite_height = sprite_width / 2
+
+ # frame
+ state_type["idle"] = "blink"
+ state_frame["idle"] = 0
+ state_color_primary["idle"] = 0
+ state_color_secondary["idle"] = 7
+
+ state_type["sad"] = "blink"
+ state_frame["sad"] = 2
+ state_color_primary["sad"] = 0
+ state_color_secondary["sad"] = 4
+
+ state_type["bored"] = "blink"
+ state_frame["bored"] = 4
+ state_color_primary["bored"] = 0
+ state_color_secondary["bored"] = 7
+
+ state_type["silly"] = "static"
+ state_frame["silly"] = 6
+ state_color_primary["silly"] = 0
+ state_color_secondary["silly"] = 2
+
+ state_type["dead"] = "static"
+ state_frame["dead"] = 7
+ state_color_primary["dead"] = 7
+ state_color_secondary["dead"] = 0
+
+ state_type["happy"] = "loop"
+ state_frame["happy"] = 8
+ state_color_primary["happy"] = 0
+ state_color_secondary["happy"] = 3
+
+ state_type["cry"] = "loop"
+ state_frame["cry"] = 12
+ state_color_primary["cry"] = 0
+ state_color_secondary["cry"] = 4
+
+ state_type["angry"] = "loop"
+ state_frame["angry"] = 16
+ state_color_primary["angry"] = 0
+ state_color_secondary["angry"] = 1
+
+ state_type["sleep"] = "loop"
+ state_frame["sleep"] = 20
+ state_color_primary["sleep"] = 7
+ state_color_secondary["sleep"] = 0
+
+ state_type["nervous"] = "loop"
+ state_frame["nervous"] = 24
+ state_color_primary["nervous"] = 0
+ state_color_secondary["nervous"] = 6
+
+ state_type["stress"] = "loop"
+ state_frame["stress"] = 28
+ state_color_primary["stress"] = 0
+ state_color_secondary["stress"] = 5
+
+ animation_loop_rate = 1
+ animation_blink_second_min = 1
+ animation_blink_second_max = 6
+
+ state_name = "idle"
+ state_tick = 0
+ state_blink_timer = 0
+ state_cycle_count = split("idle sad bored silly dead happy cry angry sleep nervous stress", state_cycle, " ")
+ state_cycle_index = 1
+
+ # dashboard
+ display_width = 120
+ display_height = 40
+ pet_width = 80
+ dashboard_pad_x = 2
+
+ dashboard_x = pet_width + 1 + dashboard_pad_x
+ dashboard_width = display_width - pet_width - 2 * dashboard_pad_x
+
+ for (row_index = 1; row_index <= display_height; row_index++) {
+  for (column_index = 1; column_index <= display_width; column_index++) {
+   display_bold[row_index, column_index] = 0
+  }
+ }
+
+ sprite_column = 1 + int((pet_width - sprite_width) / 2)
+ sprite_row = int((display_height - sprite_height) / 2) + 1
+
+ while (1) {
+  # palette
+  palette_main = state_color_secondary[state_name] "123456" state_color_primary[state_name]
+  palette_alternate = state_color_primary[state_name] "123456" state_color_secondary[state_name]
+
+  # data
+  section_count = 0
+
+  # host
+  dashboard_section_add("HOST", host_username "|" host_hostname, "left|right")
+
+  # time
+  time_clock = ""
+  time_date = ""
+  while (("date +\"%H:%M:%S|%a, %d %b %Y\"" | getline time_line) > 0) {
+   split(time_line, time_field, "|")
+   time_clock = time_field[1]
+   time_date = time_field[2]
+  }
+  close("date +\"%H:%M:%S|%a, %d %b %Y\"")
+
+  getline uptime_line < "/proc/uptime"
+  close("/proc/uptime")
+  split(uptime_line, uptime_field, " ")
+  uptime_seconds = int(uptime_field[1])
+  uptime_clock = sprintf("%02d:%02d:%02d", int(uptime_seconds / 3600) % 24, int(uptime_seconds / 60) % 60, uptime_seconds % 60)
+  uptime_days = int(uptime_seconds / 86400)
+  dashboard_section_add("TIME", time_clock "|" uptime_clock "\n" time_date "|" uptime_days " Days", "left|right")
+
+  # machine
+  machine_countdown -= rate_refresh
+  if (machine_countdown <= 0) {
+   getline machine_cpu_line < "/proc/stat"
+   close("/proc/stat")
+   split(machine_cpu_line, machine_cpu_field, " ")
+   machine_cpu_idle = machine_cpu_field[5] + machine_cpu_field[6]
+   machine_cpu_total = 0
+   for (machine_cpu_index = 2; machine_cpu_index <= 9; machine_cpu_index++) {machine_cpu_total += machine_cpu_field[machine_cpu_index]}
+   machine_cpu = int(100 * (1 - (machine_cpu_idle - machine_cpu_idle_previous) / (machine_cpu_total - machine_cpu_total_previous)))
+   machine_cpu_idle_previous = machine_cpu_idle
+   machine_cpu_total_previous = machine_cpu_total
+
+   machine_memory_total = 0
+   machine_memory_available = 0
+   while ((getline machine_memory_line < "/proc/meminfo") > 0) {
+    split(machine_memory_line, machine_memory_field, " ")
+    if (machine_memory_field[1] == "MemTotal:") {machine_memory_total = machine_memory_field[2]}
+    if (machine_memory_field[1] == "MemAvailable:") {machine_memory_available = machine_memory_field[2]}
+   }
+   close("/proc/meminfo")
+   machine_memory = int(100 * (machine_memory_total - machine_memory_available) / machine_memory_total)
+   machine_countdown = machine_update_rate
+  }
+  dashboard_section_add("MACHINE", machine_cpu "%|" int((machine_memory_total - machine_memory_available) / 104857.6) / 10 "/" int(machine_memory_total / 104857.6) / 10 " GiB " machine_memory "%", "left|right")
+
+  # local ip
+  local_ip_list = ""
+  while (("ip -4 -o addr show" | getline local_ip_line) > 0) {
+   split(local_ip_line, local_ip_field, " ")
+   if (local_ip_field[2] == "lo") {continue}
+   local_ip_list = local_ip_list local_ip_field[2] "|" local_ip_field[4] "\n"
+  }
+  close("ip -4 -o addr show")
+  sub(/\n$/, "", local_ip_list)
+  dashboard_section_add("LOCAL IP", local_ip_list, "left|right")
+
+  # global ip
+  # need infrequent update
+  public_ip_countdown -= rate_refresh
+  if (public_ip_countdown <= 0) {
+   public_ip = ""
+   while (("wget --quiet --output-document=- --timeout=5 --tries=1 https://api.ipify.org" | getline public_ip_line) > 0) {public_ip = public_ip_line}
+   close("wget --quiet --output-document=- --timeout=5 --tries=1 https://api.ipify.org")
+   public_ip_countdown = public_ip_update_rate
+  }
+  dashboard_section_add("GLOBAL IP", public_ip "|" (public_ip == "" ? "OFFLINE" : "ONLINE"), "left|right")
+
+  # portwarp
+  # need infrequent update
+  portwarp_countdown -= rate_refresh
+  if (portwarp_countdown <= 0) {
+   portwarp_node = ""
+   portwarp_state = "OFFLINE"
+   while (("pwrp stats --once 2>/dev/null" | getline portwarp_line) > 0) {
+    if (portwarp_line ~ /^ *node /) {
+     split(portwarp_line, portwarp_field, "·")
+     portwarp_node = portwarp_field[1]
+     sub(/^ *node +/, "", portwarp_node)
+     sub(/ +$/, "", portwarp_node)
+     portwarp_state = portwarp_field[3]
+     sub(/^[^a-z]+/, "", portwarp_state)
+     sub(/ +$/, "", portwarp_state)
+     portwarp_state = toupper(portwarp_state)
+    }
+   }
+   close("pwrp stats --once 2>/dev/null")
+
+   luanti_port = ""
+   luanti_state = ""
+   while (("pwrp ps --once 2>/dev/null" | getline luanti_line) > 0) {
+    if (luanti_line ~ /→/) {
+     split(luanti_line, luanti_port_field, "→")
+     luanti_port_start = luanti_port_field[1]
+     sub(/ +$/, "", luanti_port_start)
+     sub(/^.* /, "", luanti_port_start)
+     luanti_port_end = luanti_port_field[2]
+     sub(/^ +/, "", luanti_port_end)
+     sub(/ .*/, "", luanti_port_end)
+     luanti_port = luanti_port_start " > " luanti_port_end
+
+     split(luanti_line, luanti_state_field, "●")
+     luanti_state = luanti_state_field[2]
+     sub(/^ +/, "", luanti_state)
+     sub(/ .*/, "", luanti_state)
+     luanti_state = toupper(luanti_state)
+    }
+   }
+   close("pwrp ps --once 2>/dev/null")
+   portwarp_countdown = portwarp_update_rate
+  }
+  dashboard_section_add("PORTWARP", portwarp_node "|" portwarp_state, "left|right")
+  dashboard_section_add("LUANTI", luanti_state == "" ? "" : luanti_port "|" luanti_state, "left|right")
+
+  # tailscale
+  tailscale_list = ""
+  while (("tailscale status" | getline tailscale_line) > 0) {
+   split(tailscale_line, tailscale_field, " ")
+   tailscale_state = tailscale_field[5]
+   if (tailscale_state == "-") {tailscale_state = "online"}
+   sub(/,$/, "", tailscale_state)
+   tailscale_list = tailscale_list tailscale_field[1] "|" tailscale_field[2] "|" toupper(tailscale_state) "\n"
+  }
+  close("tailscale status")
+  sub(/\n$/, "", tailscale_list)
+  dashboard_section_add("TAILSCALE", tailscale_list, "left|center|right")
+
+  # ssh
+  ssh_ip_list = ""
+  while (("who" | getline ssh_line) > 0) {
+   if (ssh_line ~ /sshd/) {
+    split(ssh_line, ssh_field, "(")
+    if (ssh_field[2] == "") {continue}
+    split(ssh_field[2], ssh_address, ")")
+    ssh_ip_list = ssh_ip_list ssh_address[1] "\n"
+   }
+  }
+  close("who")
+  sub(/\n$/, "", ssh_ip_list)
+  dashboard_section_add("SSH", ssh_ip_list, "left")
+
+  # capslock
+  close(capslock_scan)
+  if ((capslock_scan | getline capslock_paths) > 0) {capslock_path_count = split(capslock_paths, capslock_path, " ")}
+
+  capslock_state = 0
+  for (capslock_index = 1; capslock_index <= capslock_path_count; capslock_index++) {
+   if ((getline capslock_value < capslock_path[capslock_index]) > 0) {close(capslock_path[capslock_index])}
+   if (capslock_value == 1) {capslock_state = 1; break}
+  }
+  dashboard_section_add("CAPSLOCK", "state|" capslock_state, "left|right")
+
+  # layout
+  dashboard_height = 0
+  for (section_index = 1; section_index <= section_count; section_index++) {
+   dashboard_height += section_row_count[section_index] + 2
+  }
+  dashboard_y = int((display_height - dashboard_height) / 2) + 1
+  dashboard_section_layout()
+
+  # clear
+  cattty_color(palette_main)
+  cattty_fill(1, 1, pet_width, display_height, 7, 0)
+
+  cattty_color(palette_alternate)
+  cattty_fill(pet_width + 1, 1, display_width - pet_width, display_height, 7, 0)
+
+  # pet
+  state_tick = state_tick + 1
+
+  frame_offset = 0
+
+  if (state_type[state_name] == "loop") {
+   frame_offset = int(state_tick / animation_loop_rate) % 4
+  }
+
+  if (state_type[state_name] == "blink") {
+   frame_offset = state_blink_timer > 0 ? 0 : 1
+
+   if (state_blink_timer > 0) {state_blink_timer = state_blink_timer - 1}
+   else {
+    animation_blink_min = int(animation_blink_second_min / rate_refresh)
+    animation_blink_max = int(animation_blink_second_max / rate_refresh)
+    state_blink_timer = int(rand() * (animation_blink_max - animation_blink_min + 1)) + animation_blink_min
+   }
+  }
+
+  frame_index = state_frame[state_name] + frame_offset
+  source_x = (frame_index % spritesheet_column_count) * sprite_size
+  source_y = int(frame_index / spritesheet_column_count) * sprite_size
+
+  # cycler
+  if (capslock_previous == 1 && capslock_state == 0) {
+   state_cycle_index = (state_cycle_index % state_cycle_count) + 1
+   state_name = state_cycle[state_cycle_index]
+   state_tick = 0
+   state_blink_timer = 0
+  }
+  capslock_previous = capslock_state
+
+  cattty_color(palette_main)
+  cattty_blit(source_x, source_y, sprite_size, sprite_size, sprite_column, sprite_row, sprite_width, sprite_height, 0)
+
+  # dashboard
+  cattty_color(palette_alternate)
+  for (section_index = 1; section_index <= section_count; section_index++) {
+   dashboard_section_draw(section_index)
+  }
+
+
+
+  # flip
+  cattty_flip()
+
+ system("sleep " rate_refresh)
+ }
+}
+
+END {
+ cattty_exit()
+}
+
+PET_RULES
