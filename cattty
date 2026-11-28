@@ -1,0 +1,264 @@
+# initialize display dimension and line buffer
+function cattty_init(spritesheet, stty_output, stty_fields, row, column, i, a, b, result, bit, content) {
+ # read terminal size
+ stty_output = ""
+ "stty size < /dev/tty" | getline stty_output
+ close("stty size < /dev/tty")
+
+ split(stty_output, stty_fields, " ")
+
+ display_height = stty_fields[1] + 0
+ display_width = stty_fields[2] + 0
+
+ # set palette
+ for (i = 0; i < 8; i++) display_colors[i] = i
+
+ # set line drawing table
+ cattty_line_glyph[0] = " "
+ cattty_line_glyph[1] = "╵"
+ cattty_line_glyph[2] = "╶"
+ cattty_line_glyph[3] = "└"
+ cattty_line_glyph[4] = "╷"
+ cattty_line_glyph[5] = "│"
+ cattty_line_glyph[6] = "┌"
+ cattty_line_glyph[7] = "├"
+ cattty_line_glyph[8] = "╴"
+ cattty_line_glyph[9] = "┘"
+ cattty_line_glyph[10] = "─"
+ cattty_line_glyph[11] = "┴"
+ cattty_line_glyph[12] = "┐"
+ cattty_line_glyph[13] = "┤"
+ cattty_line_glyph[14] = "┬"
+ cattty_line_glyph[15] = "┼"
+ cattty_line_up = 1
+ cattty_line_right = 2
+ cattty_line_down = 4
+ cattty_line_left = 8
+
+ for (i = 0; i < 16; i++) cattty_line_mask[cattty_line_glyph[i]] = i
+
+ for (a = 0; a < 16; a++) {
+  for (b = 0; b < 16; b++) {
+   result = 0
+   for (bit = 0; bit < 4; bit++) {
+    if (int(a / (2 ^ bit)) % 2 || int(b / (2 ^ bit)) % 2) {result += 2 ^ bit}
+   }
+   line_merge[a, b] = result
+  }
+ }
+
+ # load sprite sheet
+ spritesheet_width = 0
+ spritesheet_height = 0
+ column = 0
+
+ for (i = 1; i <= length(spritesheet); i++) {
+  content = substr(spritesheet, i, 1)
+  if (content == "\n") {
+   if (column > spritesheet_width) {spritesheet_width = column}
+   spritesheet_height = spritesheet_height + 1
+   column = 0
+   continue
+  }
+
+  column = column + 1
+  spritesheet_cell[spritesheet_height + 1, column] = content
+ }
+
+ if (column > spritesheet_width) {spritesheet_width = column}
+ spritesheet_height = spritesheet_height + 1
+
+ # hide cursor
+ printf "\033[?25l"
+
+ # set cell buffers
+ for (row = 1; row <= display_height; row++) {
+  for (column = 1; column <= display_width; column++) {
+   display_characters[row, column] = " "
+   display_color_foreground[row, column] = 7
+   display_color_background[row, column] = 0
+   display_bold[row, column] = 0
+  }
+ }
+}
+
+# remap palette
+function cattty_color(list, i) {
+ if (list == "") {list = "01234567"}
+
+ for (i = 0; i < 8; i++) display_colors[i] = substr(list, i + 1, 1) + 0
+}
+
+# fill region
+function cattty_fill(x, y, region_width, region_height, region_foreground, region_background, row, column) {
+ for (row = y; row < y + region_height; row++) {
+  for (column = x; column < x + region_width; column++) {
+   display_characters[row, column] = " "
+   display_color_foreground[row, column] = display_colors[region_foreground]
+   display_color_background[row, column] = display_colors[region_background]
+  }
+ }
+}
+
+# draw line with mutation on existing cells
+function cattty_line(direction, x, y, len, foreground, background, i, step_x, step_y, mask, existing_mask, row, column) {
+ step_x = 0
+ step_y = 0
+ if (direction == "horizontal") {step_x = 1}
+ else {step_y = 1}
+
+ for (i = 0; i < len; i++) {
+  if (step_x) {
+   mask = cattty_line_left + cattty_line_right
+   if (i == 0) {mask = cattty_line_right}
+   else if (i == len - 1) {mask = cattty_line_left}
+  }
+  else {
+   mask = cattty_line_up + cattty_line_down
+   if (i == 0) {mask = cattty_line_down}
+   else if (i == len - 1) {mask = cattty_line_up}
+  }
+
+  row = y + step_y * i
+  column = x + step_x * i
+
+  existing_mask = cattty_line_mask[display_characters[row, column]]
+  display_characters[row, column] = cattty_line_glyph[line_merge[existing_mask, mask]]
+
+  display_color_foreground[row, column] = display_colors[foreground]
+  display_color_background[row, column] = display_colors[background]
+ }
+}
+
+# draw border from four line runs
+function cattty_border(x, y, width, height, foreground, background) {
+ cattty_line("horizontal", x, y, width, foreground, background)
+ cattty_line("horizontal", x, y + height - 1, width, foreground, background)
+ cattty_line("vertical", x, y, height, foreground, background)
+ cattty_line("vertical", x + width - 1, y, height, foreground, background)
+}
+
+# draw sprite sheet region with scale and rotation
+function cattty_blit(source_x, source_y, source_width, source_height, x, y, width, height, rotation, flip_horizontal, flip_vertical, column_low, column_high, row_low, row_high, column, row, source_column, source_row, temporary, i, cell_color, source_column_of, source_row_of) {
+ flip_horizontal = width < 0 ? 1 : 0
+ flip_vertical = height < 0 ? 1 : 0
+ if (width < 0) {width = -width}
+ if (height < 0) {height = -height}
+ height = height * 2
+ if (width < 1 || source_width < 1 || source_height < 1) {return}
+
+ if (height < 2) {return}
+
+ if (rotation >= 4) {rotation = rotation - 4; flip_horizontal = 1 - flip_horizontal}
+
+ column_low = x < 1 ? 1 : x
+ row_low = y < 1 ? 1 : y
+ column_high = x + width - 1
+ row_high = y + int(height / 2) - 1
+ if (column_high > display_width) {column_high = display_width}
+ if (row_high > display_height) {row_high = display_height}
+
+ cell_color[0] = 0
+ cell_color[1] = 0
+
+ if (width == source_width && height == source_height && rotation == 0 && flip_horizontal == 0 && flip_vertical == 0) {
+  for (row = row_low; row <= row_high; row++) {
+   for (column = column_low; column <= column_high; column++) {
+    for (i in cell_color) {
+     cell_color[i] = spritesheet_cell[source_y + (row - y) * 2 + i + 1, source_x + column - x + 1] + 0
+    }
+    display_characters[row, column] = "▀"
+    display_color_foreground[row, column] = display_colors[cell_color[0]]
+    display_color_background[row, column] = display_colors[cell_color[1]]
+   }
+  }
+  return
+ }
+
+ for (column = column_low; column <= column_high; column++) {
+  source_column_of[column] = int((column - x) * source_width / width)
+ }
+ for (row = row_low; row <= row_high; row++) {
+  for (i in cell_color) {
+   source_row_of[row, i] = int(((row - y) * 2 + i) * source_height / height)
+  }
+ }
+
+ for (row = row_low; row <= row_high; row++) {
+  for (column = column_low; column <= column_high; column++) {
+   for (i in cell_color) {
+    source_column = source_column_of[column]
+    source_row = source_row_of[row, i]
+
+    if (rotation == 1) {temporary = source_column; source_column = source_width - 1 - source_row; source_row = temporary}
+    else if (rotation == 2) {source_column = source_width - 1 - source_column; source_row = source_height - 1 - source_row}
+    else if (rotation == 3) {temporary = source_column; source_column = source_row; source_row = source_height - 1 - temporary}
+
+    if (flip_horizontal) {source_column = source_width - 1 - source_column}
+    if (flip_vertical) {source_row = source_height - 1 - source_row}
+
+    cell_color[i] = spritesheet_cell[source_y + source_row + 1, source_x + source_column + 1] + 0
+   }
+
+   display_characters[row, column] = "▀"
+   display_color_foreground[row, column] = display_colors[cell_color[0]]
+   display_color_background[row, column] = display_colors[cell_color[1]]
+  }
+ }
+}
+
+# draw text
+function cattty_text(x, y, text, foreground, background, is_bold, i, column, glyph) {
+ for (i = 1; i <= length(text); i++) {
+  column = x + i - 1
+  if (column < 1 || column > display_width) {continue;}
+
+  glyph = substr(text, i, 1)
+  display_characters[y, column] = glyph
+
+  display_color_foreground[y, column] = display_colors[foreground]
+  display_color_background[y, column] = display_colors[background]
+  display_bold[y, column] = is_bold
+ }
+}
+
+# push to screen
+function cattty_flip(row, column, current_foreground, current_background, current_bold) {
+ printf "\033[H"
+
+ current_foreground = ""
+ current_background = ""
+ current_bold = ""
+
+ for (row = 1; row <= display_height; row++) {
+  for (column = 1; column <= display_width; column++) {
+   if (display_bold[row, column] != current_bold) {
+    current_bold = display_bold[row, column]
+    printf "\033[%dm", display_bold[row, column] ? 1 : 22
+   }
+
+   if (display_color_foreground[row, column] != current_foreground) {
+    current_foreground = display_color_foreground[row, column]
+    printf "\033[%dm", 30 + display_color_foreground[row, column]
+   }
+
+   if (display_color_background[row, column] != current_background) {
+    current_background = display_color_background[row, column]
+    printf "\033[%dm", 40 + display_color_background[row, column]
+   }
+
+   printf "%s", display_characters[row, column]
+  }
+
+  if (row < display_height) printf "\n"
+ }
+
+ printf "\033[0m"
+
+ fflush()
+}
+
+# show cursor on exit
+function cattty_exit() {
+ printf "\033[?25h"
+}
