@@ -392,17 +392,10 @@ BEGIN {
  # rate
  rate_refresh = 1 / 8 # of a second
 
+
  # data
- dashboard_section_add("HOST", "catmeowbyte|CATPC", "left|right")
- dashboard_section_add("TIME", "09:03:50|07:12:34\nSaturday, 28 November 2026|41 Days", "left|right")
- dashboard_section_add("MACHINE", "34%|4.2/15.6 GiB 39%", "left|right")
- dashboard_section_add("LOCAL IP", "enp5s0|192.168.45.201/24\ntailscale0|100.116.17.124/32", "left|right")
- dashboard_section_add("GLOBAL IP", "211.117.159.218|ONLINE", "left|right")
- dashboard_section_add("PORTWARP", "Buenos Aires-1|ONLINE", "left|right")
- dashboard_section_add("LUANTI", "30000 → 10015|LIVE", "left|right")
- dashboard_section_add("TAILSCALE", "100.116.17.124|catpc|IDLE\n100.76.178.115|a16|OFFLINE\n100.120.50.101|catpcsub|OFFLINE\n100.121.108.44|pi5|IDLE", "left|center|right")
- dashboard_section_add("SSH", "10.0.0.44\n192.168.45.77\n172.16.4.9", "left")
- # to be added
+ capslock_scan = "printf '%s ' /sys/class/leds/*capslock*/brightness"
+ capslock_previous = 0
 
  # pet
  sprite_scale = 2
@@ -484,28 +477,51 @@ BEGIN {
  dashboard_x = pet_width + 1 + dashboard_pad_x
  dashboard_width = display_width - pet_width - 2 * dashboard_pad_x
 
- dashboard_height = 0
- for (section_index = 1; section_index <= section_count; section_index++) {
-  dashboard_height += section_row_count[section_index] + 2
- }
-
- dashboard_y = int((display_height - dashboard_height) / 2) + 1
-
  for (row_index = 1; row_index <= display_height; row_index++) {
   for (column_index = 1; column_index <= display_width; column_index++) {
    display_bold[row_index, column_index] = 0
   }
  }
 
- dashboard_section_layout()
-
  sprite_column = 1 + int((pet_width - sprite_width) / 2)
- sprite_row = dashboard_y + int((dashboard_height - sprite_height) / 2)
+ sprite_row = int((display_height - sprite_height) / 2) + 1
 
  while (1) {
   # palette
   palette_main = state_color_secondary[state_name] "123456" state_color_primary[state_name]
   palette_alternate = state_color_primary[state_name] "123456" state_color_secondary[state_name]
+
+  # data
+  section_count = 0
+
+  dashboard_section_add("HOST", "catmeowbyte|CATPC", "left|right")
+  dashboard_section_add("TIME", "09:03:50|07:12:34\nSaturday, 28 November 2026|41 Days", "left|right")
+  dashboard_section_add("MACHINE", "34%|4.2/15.6 GiB 39%", "left|right")
+  dashboard_section_add("LOCAL IP", "enp5s0|192.168.45.201/24\ntailscale0|100.116.17.124/32", "left|right")
+  dashboard_section_add("GLOBAL IP", "211.117.159.218|ONLINE", "left|right")
+  dashboard_section_add("PORTWARP", "Buenos Aires-1|ONLINE", "left|right")
+  dashboard_section_add("LUANTI", "30000 → 10015|LIVE", "left|right")
+  dashboard_section_add("TAILSCALE", "100.116.17.124|catpc|IDLE\n100.76.178.115|a16|OFFLINE\n100.120.50.101|catpcsub|OFFLINE\n100.121.108.44|pi5|IDLE", "left|center|right")
+  dashboard_section_add("SSH", "10.0.0.44\n192.168.45.77\n172.16.4.9", "left")
+
+  # capslock
+  close(capslock_scan)
+  if ((capslock_scan | getline capslock_paths) > 0) {capslock_path_count = split(capslock_paths, capslock_path, " ")}
+
+  capslock_state = 0
+  for (capslock_index = 1; capslock_index <= capslock_path_count; capslock_index++) {
+   if ((getline capslock_value < capslock_path[capslock_index]) > 0) {close(capslock_path[capslock_index])}
+   if (capslock_value == 1) {capslock_state = 1; break}
+  }
+  dashboard_section_add("CAPSLOCK", "state|" capslock_state, "left|right")
+
+  # layout
+  dashboard_height = 0
+  for (section_index = 1; section_index <= section_count; section_index++) {
+   dashboard_height += section_row_count[section_index] + 2
+  }
+  dashboard_y = int((display_height - dashboard_height) / 2) + 1
+  dashboard_section_layout()
 
   # clear
   cattty_color(palette_main)
@@ -516,13 +532,6 @@ BEGIN {
 
   # pet
   state_tick = state_tick + 1
-
-  if (state_tick >= int(1 / rate_refresh) * 2) {
-   state_tick = 0
-   state_blink_timer = 0
-   state_cycle_index = (state_cycle_index % state_cycle_count) + 1
-   state_name = state_cycle[state_cycle_index]
-  }
 
   frame_offset = 0
 
@@ -545,6 +554,15 @@ BEGIN {
   source_x = (frame_index % sheet_column_count) * 32
   source_y = int(frame_index / sheet_column_count) * 32
 
+  # cycler
+  if (capslock_previous == 1 && capslock_state == 0) {
+   state_cycle_index = (state_cycle_index % state_cycle_count) + 1
+   state_name = state_cycle[state_cycle_index]
+   state_tick = 0
+   state_blink_timer = 0
+  }
+  capslock_previous = capslock_state
+
   cattty_color(palette_main)
   cattty_blit(source_x, source_y, 32, 32, sprite_column, sprite_row, sprite_width, sprite_height, 0)
 
@@ -553,6 +571,8 @@ BEGIN {
   for (section_index = 1; section_index <= section_count; section_index++) {
    dashboard_section_draw(section_index)
   }
+
+
 
   # flip
   cattty_flip()
